@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social Studies Q3 Study Game</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0f0f13;
+    --surface: #1a1a24;
+    --surface2: #23233a;
+    --surface3: #2d2d4a;
+    --gold: #d4a843;
+    --gold-light: #f0d078;
+    --gold-dim: #8a6d2b;
+    --text: #e8e4dc;
+    --text-dim: #9994a8;
+    --correct: #3dd68c;
+    --correct-bg: rgba(61,214,140,0.12);
+    --wrong: #f0555a;
+    --wrong-bg: rgba(240,85,90,0.12);
+    --radius: 14px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.45);
+  }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* --- Animated background --- */
+  .bg-pattern {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(212,168,67,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 80% 90%, rgba(212,168,67,0.04) 0%, transparent 70%);
+  }
+
+  .container {
+    position: relative; z-index: 1;
+    max-width: 800px; margin: 0 auto; padding: 20px;
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+
+  /* --- Feedback flash overlay --- */
+  .flash-overlay {
+    position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+    opacity: 0; transition: opacity 0.15s ease;
+  }
+  .flash-overlay.correct { background: rgba(61,214,140,0.15); opacity: 1; }
+  .flash-overlay.wrong   { background: rgba(240,85,90,0.15); opacity: 1; }
+
+  /* --- Screen management --- */
+  .screen { display: none; animation: fadeSlideIn 0.45s ease; }
+  .screen.active { display: flex; flex-direction: column; }
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* --- Start screen --- */
+  .hero { text-align: center; padding: 48px 0 24px; }
+  .hero-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+    color: var(--bg); font-size: 11px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    padding: 6px 18px; border-radius: 40px; margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    font-weight: 900; line-height: 1.15;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dim));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p { color: var(--text-dim); margin-top: 10px; font-size: 15px; }
+  .hero .test-date {
+    display: inline-block; margin-top: 12px;
+    background: var(--wrong-bg); color: var(--wrong);
+    font-weight: 700; font-size: 13px;
+    padding: 6px 16px; border-radius: 8px;
+    border: 1px solid rgba(240,85,90,0.2);
+  }
+
+  /* --- Mode cards --- */
+  .mode-grid { display: grid; gap: 16px; margin-top: 28px; }
+  .mode-card {
+    background: var(--surface);
+    border: 1px solid rgba(212,168,67,0.08);
+    border-radius: var(--radius); padding: 24px;
+    cursor: pointer; transition: all 0.25s ease;
+    display: flex; align-items: flex-start; gap: 18px;
+    position: relative; overflow: hidden;
+  }
+  .mode-card:hover {
+    border-color: rgba(212,168,67,0.3);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow), 0 0 40px rgba(212,168,67,0.07);
+  }
+  .mode-card:active { transform: translateY(0); }
+  .mode-icon {
+    width: 52px; height: 52px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--surface2), var(--surface3));
+  }
+  .mode-info h3 { font-weight: 700; font-size: 17px; margin-bottom: 4px; }
+  .mode-info p { color: var(--text-dim); font-size: 13px; line-height: 1.5; }
+  .mode-tag {
+    position: absolute; top: 12px; right: 12px;
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1.5px; padding: 3px 10px; border-radius: 6px;
+  }
+  .mode-tag.quiz { background: rgba(61,214,140,0.12); color: var(--correct); }
+  .mode-tag.map  { background: rgba(100,140,255,0.12); color: #7da3ff; }
+  .mode-tag.speed { background: rgba(240,85,90,0.12); color: var(--wrong); }
+
+  /* --- Stats bar on start screen --- */
+  .stats-bar {
+    display: flex; justify-content: center; gap: 32px;
+    margin-top: 32px; padding: 18px; border-radius: var(--radius);
+    background: var(--surface); border: 1px solid rgba(212,168,67,0.08);
+  }
+  .stat { text-align: center; }
+  .stat-value {
+    font-size: 26px; font-weight: 800;
+    color: var(--gold-light);
+    font-family: 'Playfair Display', serif;
+  }
+  .stat-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* --- Top bar --- */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0; margin-bottom: 8px;
+  }
+  .btn-back {
+    background: var(--surface); border: 1px solid rgba(255,255,255,0.06);
+    color: var(--text-dim); font-size: 13px; font-weight: 600;
+    padding: 8px 16px; border-radius: 10px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-back:hover { border-color: rgba(212,168,67,0.3); color: var(--text); }
+  .topbar-title { font-weight: 700; font-size: 15px; color: var(--text-dim); }
+  .topbar-score {
+    font-weight: 800; font-size: 18px; color: var(--gold-light);
+    font-family: 'Playfair Display', serif;
+    transition: transform 0.25s ease;
+  }
+  .topbar-score.bump { transform: scale(1.35); }
+
+  /* --- Progress bar --- */
+  .progress-wrap {
+    height: 6px; background: var(--surface2); border-radius: 6px;
+    margin-bottom: 24px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 6px;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold-light));
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    width: 0;
+  }
+
+  /* --- Question card --- */
+  .question-unit {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 10px;
+  }
+  .question-text {
+    font-size: clamp(1.1rem, 3vw, 1.35rem);
+    font-weight: 700; line-height: 1.45; margin-bottom: 28px;
+  }
+
+  /* --- Answer buttons --- */
+  .answers { display: grid; gap: 12px; }
+  .answer-btn {
+    background: var(--surface);
+    border: 2px solid rgba(255,255,255,0.05);
+    border-radius: 12px; padding: 16px 20px;
+    color: var(--text); font-size: 15px; font-weight: 500;
+    text-align: left; cursor: pointer;
+    transition: all 0.2s ease; position: relative;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .answer-btn:hover:not(.locked) {
+    border-color: rgba(212,168,67,0.4);
+    background: var(--surface2);
+  }
+  .answer-btn .letter {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; flex-shrink: 0;
+    background: var(--surface2); color: var(--text-dim);
+    transition: all 0.2s;
+  }
+  .answer-btn.correct-answer {
+    border-color: var(--correct); background: var(--correct-bg);
+  }
+  .answer-btn.correct-answer .letter {
+    background: var(--correct); color: var(--bg);
+  }
+  .answer-btn.wrong-answer {
+    border-color: var(--wrong); background: var(--wrong-bg);
+  }
+  .answer-btn.wrong-answer .letter {
+    background: var(--wrong); color: #fff;
+  }
+  .answer-btn.locked { pointer-events: none; }
+  .answer-btn.locked:not(.correct-answer):not(.wrong-answer) { opacity: 0.35; }
+
+  .next-btn-wrap { text-align: center; margin-top: 24px; }
+
+  /* --- Buttons --- */
+  .btn-primary {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+    color: var(--bg); font-weight: 700; font-size: 15px;
+    padding: 14px 36px; border-radius: 12px; border: none;
+    cursor: pointer; transition: all 0.25s;
+    box-shadow: 0 4px 20px rgba(212,168,67,0.25);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(212,168,67,0.35); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    display: inline-block;
+    background: var(--surface);
+    border: 1px solid rgba(212,168,67,0.15);
+    color: var(--gold-light); font-weight: 600; font-size: 14px;
+    padding: 12px 28px; border-radius: 12px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: rgba(212,168,67,0.4); }
+
+  /* --- Results screen --- */
+  .results-center { text-align: center; padding: 40px 0; }
+  .results-center .score-ring {
+    width: 160px; height: 160px; margin: 0 auto 24px;
+    position: relative;
+  }
+  .score-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .score-ring .track { fill: none; stroke: var(--surface2); stroke-width: 8; }
+  .score-ring .fill-ring {
+    fill: none; stroke: var(--gold); stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 440; stroke-dashoffset: 440;
+    transition: stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .score-ring .fill-ring.great { stroke: var(--correct); }
+  .score-ring .fill-ring.ok { stroke: var(--gold); }
+  .score-ring .fill-ring.low { stroke: var(--wrong); }
+  .score-ring .center-text {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .score-ring .pct {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px; font-weight: 900; line-height: 1;
+  }
+  .score-ring .pct.great { color: var(--correct); }
+  .score-ring .pct.ok { color: var(--gold-light); }
+  .score-ring .pct.low { color: var(--wrong); }
+  .score-ring .of { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+
+  .results-message {
+    font-size: 22px; font-weight: 800; margin-bottom: 6px;
+    font-family: 'Playfair Display', serif;
+  }
+  .results-sub { color: var(--text-dim); font-size: 14px; margin-bottom: 32px; }
+  .results-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* --- Breakdown cards --- */
+  .breakdown { margin-top: 32px; text-align: left; }
+  .breakdown h3 { font-size: 14px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+  .breakdown-card {
+    background: var(--surface); border-radius: 12px;
+    padding: 16px 18px; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-left: 4px solid var(--surface3);
+  }
+  .breakdown-card.good { border-left-color: var(--correct); }
+  .breakdown-card.bad  { border-left-color: var(--wrong); }
+  .breakdown-card .unit-name { font-weight: 600; font-size: 14px; }
+  .breakdown-card .unit-score { font-weight: 700; font-size: 14px; color: var(--text-dim); }
+
+  /* --- MAP MODE --- */
+  .map-container { margin: 12px 0; }
+  .map-container svg {
+    width: 100%; max-height: 420px;
+  }
+  .map-region {
+    fill: var(--surface2); stroke: var(--gold-dim); stroke-width: 1.2;
+    cursor: pointer; transition: fill 0.2s, stroke 0.2s;
+  }
+  .map-region:hover { fill: var(--surface3); stroke: var(--gold-light); }
+  .map-region.selected { fill: rgba(212,168,67,0.25); stroke: var(--gold-light); stroke-width: 2; }
+  .map-region.correct-region { fill: rgba(61,214,140,0.25); stroke: var(--correct); stroke-width: 2; }
+  .map-region.wrong-region   { fill: rgba(240,85,90,0.2); stroke: var(--wrong); stroke-width: 2; }
+  .map-region.other-us { fill: var(--surface); stroke: rgba(255,255,255,0.08); cursor: default; }
+  .map-label {
+    font-size: 16px; font-weight: 800; fill: var(--gold-light);
+    pointer-events: none; text-anchor: middle;
+    font-family: 'Playfair Display', serif;
+  }
+  .map-feature-label {
+    font-size: 10px; fill: rgba(255,255,255,0.35); pointer-events: none;
+    text-anchor: middle; font-weight: 600;
+    font-family: 'Inter', sans-serif;
+  }
+  .map-question-box {
+    background: var(--surface); border: 1px solid rgba(212,168,67,0.15);
+    border-radius: var(--radius); padding: 20px; text-align: center;
+    margin-bottom: 16px;
+  }
+  .map-question-box .prompt {
+    font-size: 13px; color: var(--text-dim); margin-bottom: 4px; text-transform: uppercase;
+    letter-spacing: 1px; font-weight: 600;
+  }
+  .map-question-box .target-name {
+    font-size: 22px; font-weight: 800; color: var(--gold-light);
+    font-family: 'Playfair Display', serif;
+  }
+
+  /* Map answer buttons for geographic features */
+  .map-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  @media (max-width: 500px) { .map-answers { grid-template-columns: 1fr; } }
+
+  /* --- SPEED ROUND --- */
+  .speed-header { text-align: center; margin-bottom: 20px; }
+  .speed-timer {
+    font-family: 'Playfair Display', serif;
+    font-size: 64px; font-weight: 900; color: var(--gold-light);
+    line-height: 1;
+    transition: color 0.3s;
+  }
+  .speed-timer.danger { color: var(--wrong); }
+  .speed-score-display {
+    font-size: 18px; font-weight: 700; color: var(--text-dim); margin-top: 4px;
+  }
+  .speed-statement {
+    background: var(--surface); border-radius: var(--radius);
+    padding: 32px 24px; text-align: center;
+    font-size: clamp(1.05rem, 3vw, 1.25rem);
+    font-weight: 600; line-height: 1.5;
+    margin-bottom: 20px; min-height: 110px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(212,168,67,0.08);
+  }
+  .speed-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .speed-btn {
+    padding: 20px; border-radius: 14px; border: 2px solid transparent;
+    font-size: 18px; font-weight: 800; cursor: pointer;
+    transition: all 0.15s; text-transform: uppercase; letter-spacing: 2px;
+  }
+  .speed-btn.true-btn {
+    background: rgba(61,214,140,0.1); color: var(--correct);
+    border-color: rgba(61,214,140,0.2);
+  }
+  .speed-btn.true-btn:hover { background: rgba(61,214,140,0.2); }
+  .speed-btn.false-btn {
+    background: rgba(240,85,90,0.1); color: var(--wrong);
+    border-color: rgba(240,85,90,0.2);
+  }
+  .speed-btn.false-btn:hover { background: rgba(240,85,90,0.2); }
+  .speed-btn:active { transform: scale(0.97); }
+
+  /* Speed countdown start */
+  .speed-countdown {
+    font-family: 'Playfair Display', serif;
+    font-size: 80px; font-weight: 900;
+    color: var(--gold-light); text-align: center;
+    padding: 60px 0;
+    animation: countPulse 0.8s ease infinite;
+  }
+  @keyframes countPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.15); opacity: 0.7; }
+  }
+
+  /* --- Streak indicator --- */
+  .streak-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, rgba(212,168,67,0.15), rgba(212,168,67,0.05));
+    border: 1px solid rgba(212,168,67,0.2);
+    border-radius: 10px; padding: 6px 14px;
+    font-size: 13px; font-weight: 700; color: var(--gold-light);
+    opacity: 0; transform: translateY(8px);
+    transition: all 0.3s ease;
+  }
+  .streak-badge.visible { opacity: 1; transform: translateY(0); }
+
+  /* --- Misc --- */
+  .hidden { display: none !important; }
+  .mt-12 { margin-top: 12px; }
+  .mt-24 { margin-top: 24px; }
+  .text-center { text-align: center; }
+
+  /* Confetti canvas */
+  #confetti-canvas {
+    position: fixed; inset: 0; z-index: 10000; pointer-events: none;
+  }
+
+  /* --- Responsive --- */
+  @media (max-width: 600px) {
+    .container { padding: 14px; }
+    .stats-bar { gap: 16px; flex-wrap: wrap; }
+    .hero { padding: 32px 0 16px; }
+    .mode-card { padding: 18px; gap: 14px; }
+    .mode-icon { width: 44px; height: 44px; font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-pattern"></div>
+<div class="flash-overlay" id="flashOverlay"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<div class="container">
+
+  <!-- ==================== START SCREEN ==================== -->
+  <div class="screen active" id="startScreen">
+    <div class="hero">
+      <div class="hero-badge">Social Studies Quarter 3</div>
+      <h1>The Study Game</h1>
+      <p>Units 6 &ndash; 9 &bull; Industrial Revolution to Westward Expansion</p>
+      <div class="test-date">TEST IS TOMORROW &mdash; April 1, 2026</div>
+    </div>
+
+    <div class="mode-grid">
+      <div class="mode-card" onclick="startQuiz()">
+        <div class="mode-icon">&#9997;</div>
+        <div class="mode-info">
+          <h3>Quiz Mode</h3>
+          <p>25 multiple-choice questions across all units. Take your time and learn.</p>
+        </div>
+        <span class="mode-tag quiz">25 Qs</span>
+      </div>
+      <div class="mode-card" onclick="startMap()">
+        <div class="mode-icon">&#9775;</div>
+        <div class="mode-info">
+          <h3>Map Challenge</h3>
+          <p>Identify territories, geographic features, and trail endpoints on the map.</p>
+        </div>
+        <span class="mode-tag map">VISUAL</span>
+      </div>
+      <div class="mode-card" onclick="startSpeed()">
+        <div class="mode-icon">&#9889;</div>
+        <div class="mode-info">
+          <h3>Speed Round</h3>
+          <p>True or false rapid-fire! 30 seconds, as many as you can.</p>
+        </div>
+        <span class="mode-tag speed">30 SEC</span>
+      </div>
+    </div>
+
+    <div class="stats-bar" id="statsBar">
+      <div class="stat">
+        <div class="stat-value" id="statPlayed">0</div>
+        <div class="stat-label">Played</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="statBestQuiz">&mdash;</div>
+        <div class="stat-label">Best Quiz</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="statBestSpeed">&mdash;</div>
+        <div class="stat-label">Best Speed</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="statBestMap">&mdash;</div>
+        <div class="stat-label">Best Map</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== QUIZ SCREEN ==================== -->
+  <div class="screen" id="quizScreen">
+    <div class="topbar">
+      <button class="btn-back" onclick="goHome()">&#8592; Menu</button>
+      <div class="topbar-title" id="quizProgress">1 / 25</div>
+      <div>
+        <div class="streak-badge" id="streakBadge">&#128293; <span id="streakCount">0</span> streak</div>
+        <div class="topbar-score" id="quizScore">0</div>
+      </div>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="quizProgressBar"></div></div>
+    <div id="quizBody">
+      <div class="question-unit" id="quizUnit"></div>
+      <div class="question-text" id="quizQuestion"></div>
+      <div class="answers" id="quizAnswers"></div>
+      <div class="next-btn-wrap hidden" id="quizNextWrap">
+        <button class="btn-primary" onclick="nextQuizQuestion()">Next Question &#8594;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAP SCREEN ==================== -->
+  <div class="screen" id="mapScreen">
+    <div class="topbar">
+      <button class="btn-back" onclick="goHome()">&#8592; Menu</button>
+      <div class="topbar-title" id="mapProgress">1 / 15</div>
+      <div class="topbar-score" id="mapScore">0</div>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="mapProgressBar"></div></div>
+    <div id="mapBody">
+      <div class="map-question-box">
+        <div class="prompt" id="mapPrompt">Click on the region</div>
+        <div class="target-name" id="mapTarget">Louisiana Purchase</div>
+      </div>
+      <div class="map-container" id="mapContainer">
+        <svg viewBox="0 0 700 440" id="mapSVG">
+          <!-- Other US territory (non-quiz background) -->
+          <path class="map-region other-us" d="M420,40 L520,40 L540,60 L560,80 L580,100 L590,140 L600,180 L610,220 L605,260 L590,290 L560,310 L530,320 L500,320 L480,340 L470,360 L460,380 L440,380 L420,370 L410,340 L400,310 L390,280 L380,240 L370,200 L360,160 L370,120 L390,80 Z" />
+
+          <!-- A: Louisiana Purchase (big central) -->
+          <path id="regionA" class="map-region" d="M200,60 L370,60 L370,120 L380,160 L380,200 L390,260 L400,310 L410,340 L400,370 L360,390 L300,395 L260,380 L240,370 L220,340 L200,300 L190,260 L180,200 L180,140 L190,100 Z" />
+
+          <!-- B: Texas Annexation (south center) -->
+          <path id="regionB" class="map-region" d="M240,370 L260,380 L300,395 L320,400 L310,420 L280,430 L250,425 L220,410 L200,390 L210,370 Z" />
+
+          <!-- C: Oregon Country (northwest) -->
+          <path id="regionC" class="map-region" d="M60,50 L200,50 L200,60 L190,100 L180,140 L170,170 L100,170 L70,150 L50,120 L50,80 Z" />
+
+          <!-- D: Mexican Cession (southwest/west) -->
+          <path id="regionD" class="map-region" d="M50,120 L70,150 L100,170 L170,170 L180,200 L190,260 L200,300 L210,370 L200,390 L150,400 L100,390 L60,360 L40,310 L30,260 L30,200 L40,160 Z" />
+
+          <!-- E: Gadsden Purchase (small strip at bottom of D) -->
+          <path id="regionE" class="map-region" d="M60,360 L100,390 L150,400 L200,390 L190,410 L140,420 L90,415 L55,395 Z" />
+
+          <!-- Geographic feature labels -->
+          <text class="map-feature-label" x="395" y="400" style="font-size:9px; fill:rgba(100,160,255,0.45);">Gulf of Mexico</text>
+          <text class="map-feature-label" x="25" y="240" style="font-size:8px; fill:rgba(100,160,255,0.4);" transform="rotate(-90,25,240)">Pacific Ocean</text>
+          <text class="map-feature-label" x="620" y="200" style="font-size:8px; fill:rgba(100,160,255,0.4);" transform="rotate(-90,620,200)">Atlantic Ocean</text>
+          <line x1="340" y1="70" x2="340" y2="380" stroke="rgba(100,160,255,0.15)" stroke-width="1.5" stroke-dasharray="4,4" />
+          <text class="map-feature-label" x="345" y="195" style="font-size:8px; fill:rgba(100,160,255,0.3);">Mississippi R.</text>
+          <line x1="140" y1="60" x2="140" y2="370" stroke="rgba(180,140,80,0.12)" stroke-width="2" stroke-dasharray="3,5" />
+          <text class="map-feature-label" x="145" y="115" style="font-size:7px; fill:rgba(180,140,80,0.25);">Rocky Mtns</text>
+
+          <!-- Region labels -->
+          <text class="map-label" x="290" y="220">A</text>
+          <text class="map-label" x="265" y="405">B</text>
+          <text class="map-label" x="130" y="115">C</text>
+          <text class="map-label" x="115" y="280">D</text>
+          <text class="map-label" x="130" y="405">E</text>
+        </svg>
+      </div>
+      <div class="map-answers hidden" id="mapAnswerBtns"></div>
+      <div class="next-btn-wrap hidden" id="mapNextWrap">
+        <button class="btn-primary" onclick="nextMapQuestion()">Next &#8594;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SPEED SCREEN ==================== -->
+  <div class="screen" id="speedScreen">
+    <div class="topbar">
+      <button class="btn-back" onclick="endSpeed()">&#8592; Menu</button>
+      <div class="topbar-title">Speed Round</div>
+      <div class="topbar-score" id="speedScoreDisplay">0</div>
+    </div>
+    <div class="speed-header">
+      <div class="speed-timer" id="speedTimer">30</div>
+      <div class="speed-score-display" id="speedSubScore">0 correct</div>
+    </div>
+    <div class="speed-statement" id="speedStatement">Loading...</div>
+    <div class="speed-buttons">
+      <button class="speed-btn true-btn" id="speedTrue" onclick="answerSpeed(true)">TRUE</button>
+      <button class="speed-btn false-btn" id="speedFalse" onclick="answerSpeed(false)">FALSE</button>
+    </div>
+  </div>
+
+  <!-- ==================== RESULTS SCREEN ==================== -->
+  <div class="screen" id="resultsScreen">
+    <div class="results-center">
+      <div class="score-ring">
+        <svg viewBox="0 0 160 160">
+          <circle class="track" cx="80" cy="80" r="70" />
+          <circle class="fill-ring" id="resultRing" cx="80" cy="80" r="70" />
+        </svg>
+        <div class="center-text">
+          <div class="pct" id="resultPct">0%</div>
+          <div class="of" id="resultOf">0 / 0</div>
+        </div>
+      </div>
+      <div class="results-message" id="resultMessage">Nice work!</div>
+      <div class="results-sub" id="resultSub">Keep practicing for tomorrow's test.</div>
+      <div class="results-btns">
+        <button class="btn-primary" id="resultReplay" onclick="replayMode()">Play Again</button>
+        <button class="btn-secondary" onclick="goHome()">Back to Menu</button>
+      </div>
+    </div>
+    <div class="breakdown" id="resultBreakdown"></div>
+  </div>
+
+</div>
+
+<script>
+// ========================================================================
+// DATA
+// ========================================================================
+
+const quizQuestions = [
+  // --- Industrial Revolution ---
+  { unit: "Industrial Revolution", q: "Who invented the cotton gin?", a: "Eli Whitney", choices: ["Eli Whitney", "Samuel Slater", "Robert Fulton", "Cyrus McCormick"] },
+  { unit: "Industrial Revolution", q: "What effect did the cotton gin have on slavery?", a: "It increased the demand for slave labor", choices: ["It ended slavery in the South", "It increased the demand for slave labor", "It had no effect on slavery", "It caused slaves to move north"] },
+  { unit: "Industrial Revolution", q: "What are interchangeable parts?", a: "Identical machine-made parts that can replace each other", choices: ["Identical machine-made parts that can replace each other", "Parts that can only be used once", "Custom hand-crafted pieces", "Parts imported from Europe"] },
+  { unit: "Industrial Revolution", q: "The Lowell Mill girls were primarily:", a: "Young women who worked in textile factories", choices: ["Wives of factory owners", "Young women who worked in textile factories", "Teachers in public schools", "Nurses during the Civil War"] },
+  { unit: "Industrial Revolution", q: "Which invention used steam power to revolutionize river travel?", a: "Steamboat", choices: ["Railroad", "Steamboat", "Canal boat", "Stagecoach"] },
+  { unit: "Industrial Revolution", q: "What was the factory system?", a: "A method of manufacturing using machines and division of labor in factories", choices: ["A system where workers built products at home", "A method of manufacturing using machines and division of labor in factories", "A government program to regulate businesses", "A system of farming on large plantations"] },
+  { unit: "Industrial Revolution", q: "Which invention allowed rapid long-distance communication?", a: "Telegraph", choices: ["Telephone", "Telegraph", "Steam engine", "Printing press"] },
+  { unit: "Industrial Revolution", q: "What was the market revolution?", a: "A shift toward buying and selling goods rather than making everything yourself", choices: ["A political revolution against British taxes", "A shift toward buying and selling goods rather than making everything yourself", "The invention of stock markets", "A government plan to control prices"] },
+  { unit: "Industrial Revolution", q: "The spinning jenny was used in the production of:", a: "Textiles (thread/yarn)", choices: ["Steel", "Textiles (thread/yarn)", "Weapons", "Paper"] },
+  { unit: "Industrial Revolution", q: "What major change came with urbanization during the Industrial Revolution?", a: "People moved from farms to cities for factory jobs", choices: ["People moved from farms to cities for factory jobs", "Cities were abandoned for rural areas", "Farming became the dominant profession", "People moved west in large numbers"] },
+  { unit: "Industrial Revolution", q: "Cyrus McCormick invented the mechanical:", a: "Reaper", choices: ["Plow", "Cotton gin", "Reaper", "Spinning wheel"] },
+  { unit: "Industrial Revolution", q: "Which of these was a result of Lowell Mill girls' activism?", a: "Worker strikes and early labor reform efforts", choices: ["Immediate end to child labor", "Worker strikes and early labor reform efforts", "Factories were shut down permanently", "Women gained the right to vote"] },
+
+  // --- Immigration ---
+  { unit: "Immigration", q: "Push factors are best described as:", a: "Reasons that cause people to leave their home country", choices: ["Things that attract people to a new country", "Reasons that cause people to leave their home country", "Laws that force immigrants out", "Benefits offered by the U.S. government"] },
+  { unit: "Immigration", q: "Pull factors are best described as:", a: "Reasons that attract people to move to a new place", choices: ["Reasons that attract people to move to a new place", "Reasons people are forced to leave home", "Government relocation programs", "Natural disasters that push people away"] },
+  { unit: "Immigration", q: "What is the difference between immigration and emigration?", a: "Immigration is entering a new country; emigration is leaving your country", choices: ["They mean the same thing", "Immigration is entering a new country; emigration is leaving your country", "Immigration is illegal; emigration is legal", "Emigration is entering; immigration is leaving"] },
+  { unit: "Immigration", q: "Nativism is best defined as:", a: "Favoring native-born citizens over immigrants", choices: ["Welcoming all immigrants equally", "Favoring native-born citizens over immigrants", "A policy of open borders", "The study of Native American cultures"] },
+  { unit: "Immigration", q: "Xenophobia means:", a: "Fear or hatred of foreigners", choices: ["Love of foreign cultures", "Fear or hatred of foreigners", "The study of foreign languages", "A disease carried by immigrants"] },
+  { unit: "Immigration", q: "The Chinese Exclusion Act was significant because it:", a: "Banned Chinese workers from immigrating to the U.S.", choices: ["Welcomed Chinese immigrants with open arms", "Banned Chinese workers from immigrating to the U.S.", "Gave Chinese immigrants citizenship", "Created schools for Chinese children"] },
+
+  // --- Era of Reform ---
+  { unit: "Era of Reform", q: "Suffrage means:", a: "The right to vote", choices: ["The right to own property", "The right to free speech", "The right to vote", "Freedom from suffering"] },
+  { unit: "Era of Reform", q: "The Second Great Awakening was a:", a: "Religious revival movement", choices: ["Political campaign", "Religious revival movement", "Military strategy", "Scientific discovery"] },
+  { unit: "Era of Reform", q: "The Common School Movement pushed for:", a: "Free public education for all children", choices: ["Private schools for the wealthy", "Free public education for all children", "Homeschooling only", "Schools only for boys"] },
+  { unit: "Era of Reform", q: "Prudence Crandall is known for:", a: "Opening a school for African American girls in Connecticut", choices: ["Leading the suffrage movement", "Opening a school for African American girls in Connecticut", "Founding the first hospital", "Writing the Declaration of Independence"] },
+  { unit: "Era of Reform", q: "Prison and asylum reform in this era focused on:", a: "Improving conditions and treatment of inmates and mentally ill", choices: ["Building more prisons", "Improving conditions and treatment of inmates and mentally ill", "Ending all prisons", "Sending prisoners to other countries"] },
+
+  // --- Westward Expansion ---
+  { unit: "Westward Expansion", q: "Who coined the term 'manifest destiny'?", a: "John O'Sullivan", choices: ["Andrew Jackson", "John O'Sullivan", "James K. Polk", "Thomas Jefferson"] },
+  { unit: "Westward Expansion", q: "Manifest destiny was the belief that:", a: "The U.S. was destined to expand across North America", choices: ["The U.S. should remain on the East Coast", "The U.S. was destined to expand across North America", "Slavery should spread everywhere", "Native Americans should rule the West"] },
+  { unit: "Westward Expansion", q: "To 'cede' territory means:", a: "To give up or surrender territory", choices: ["To conquer territory", "To give up or surrender territory", "To buy territory", "To explore territory"] },
+  { unit: "Westward Expansion", q: "To 'annex' territory means:", a: "To add territory to an existing country", choices: ["To give territory away", "To destroy territory", "To add territory to an existing country", "To explore territory"] },
+  { unit: "Westward Expansion", q: "The Oregon Trail was primarily motivated by:", a: "Economic opportunities (land, farming, gold)", choices: ["Religious freedom", "Economic opportunities (land, farming, gold)", "Escaping war", "Government orders"] },
+  { unit: "Westward Expansion", q: "The Mormon Trail was primarily motivated by:", a: "Religious freedom", choices: ["Economic opportunities", "Religious freedom", "Military service", "Manifest destiny"] },
+  { unit: "Westward Expansion", q: "The Louisiana Purchase was bought from:", a: "France", choices: ["Spain", "England", "France", "Mexico"] },
+  { unit: "Westward Expansion", q: "What was the significance of the Louisiana Purchase?", a: "It doubled the size of the United States", choices: ["It gave the U.S. access to the Pacific Ocean", "It doubled the size of the United States", "It ended the war with Britain", "It freed the slaves"] },
+  { unit: "Westward Expansion", q: "American settlers in Texas rebelled because they wanted:", a: "Independence from Mexico", choices: ["To rejoin Spain", "Independence from Mexico", "To become part of Canada", "Lower taxes from Britain"] },
+  { unit: "Westward Expansion", q: "The Mexican-American War ended with the:", a: "Treaty of Guadalupe Hidalgo", choices: ["Treaty of Paris", "Treaty of Guadalupe Hidalgo", "Gadsden Purchase", "Missouri Compromise"] },
+  { unit: "Westward Expansion", q: "The Mexican Cession gave the U.S. land that is now:", a: "California, Nevada, Utah, and parts of other southwestern states", choices: ["Texas and Oklahoma", "California, Nevada, Utah, and parts of other southwestern states", "Oregon and Washington", "Florida and Georgia"] },
+  { unit: "Westward Expansion", q: "The Gadsden Purchase was:", a: "A small strip of land bought from Mexico for a railroad route", choices: ["A large territory won in war", "A small strip of land bought from Mexico for a railroad route", "Land given to Native Americans", "Territory purchased from Russia"] },
+  { unit: "Westward Expansion", q: "The Indian Removal Act of 1830 forced Native Americans to:", a: "Move west of the Mississippi River", choices: ["Move to reservations in the East", "Move west of the Mississippi River", "Return to their original homelands", "Move to Canada"] },
+  { unit: "Westward Expansion", q: "Jacksonian Democracy expanded voting rights to:", a: "More white men (removed property requirements)", choices: ["All citizens including women", "More white men (removed property requirements)", "Only wealthy landowners", "Native Americans and African Americans"] },
+  { unit: "Westward Expansion", q: "Diplomacy means:", a: "Managing relations between countries through negotiation", choices: ["Declaring war on another country", "Managing relations between countries through negotiation", "Ignoring foreign countries", "Trading goods between nations"] },
+  { unit: "Westward Expansion", q: "Mountain men were:", a: "Fur trappers and explorers in the western wilderness", choices: ["Gold miners in California", "Fur trappers and explorers in the western wilderness", "Soldiers stationed at forts", "Railroad builders"] },
+];
+
+// --- MAP QUESTIONS ---
+const mapRegionQuestions = [
+  { target: "Louisiana Purchase", regionId: "regionA", hint: "Bought from France in 1803, doubled the US size" },
+  { target: "Texas Annexation", regionId: "regionB", hint: "American settlers declared independence from Mexico" },
+  { target: "Oregon Country", regionId: "regionC", hint: "Northwestern territory, shared with Britain" },
+  { target: "Mexican Cession", regionId: "regionD", hint: "Gained after the Mexican-American War" },
+  { target: "Gadsden Purchase", regionId: "regionE", hint: "Small strip bought from Mexico for a railroad" },
+];
+
+const mapGeoQuestions = [
+  { q: "Which body of water borders the eastern United States?", a: "Atlantic Ocean", choices: ["Pacific Ocean", "Atlantic Ocean", "Gulf of Mexico", "Great Lakes"] },
+  { q: "Which body of water borders the western United States?", a: "Pacific Ocean", choices: ["Atlantic Ocean", "Pacific Ocean", "Gulf of Mexico", "Caribbean Sea"] },
+  { q: "Which body of water borders the southern coast of Texas and Louisiana?", a: "Gulf of Mexico", choices: ["Pacific Ocean", "Atlantic Ocean", "Gulf of Mexico", "Caribbean Sea"] },
+  { q: "Which river runs through the center of the United States north to south?", a: "Mississippi River", choices: ["Ohio River", "Colorado River", "Mississippi River", "Missouri River"] },
+  { q: "Which mountain range runs along the western part of the continent?", a: "Rocky Mountains", choices: ["Appalachian Mountains", "Sierra Nevada", "Rocky Mountains", "Cascade Range"] },
+  { q: "The Oregon Trail ended in which region?", a: "Oregon Country (the Pacific Northwest)", choices: ["California", "Oregon Country (the Pacific Northwest)", "Texas", "The Great Plains"] },
+  { q: "The Mormon Trail's destination was:", a: "Salt Lake Valley (Utah, in Mexican Cession territory)", choices: ["Oregon Country", "Salt Lake Valley (Utah, in Mexican Cession territory)", "California coast", "Texas"] },
+  { q: "The California Trail led settlers to which territory?", a: "Mexican Cession (California)", choices: ["Oregon Country", "Louisiana Purchase", "Mexican Cession (California)", "Texas Annexation"] },
+  { q: "The Louisiana Purchase stretched from the Mississippi River to:", a: "The Rocky Mountains", choices: ["The Pacific Ocean", "The Rocky Mountains", "The Appalachian Mountains", "The Rio Grande"] },
+  { q: "The Treaty of Guadalupe Hidalgo transferred which region to the U.S.?", a: "Mexican Cession (the Southwest)", choices: ["Oregon Country", "Louisiana Purchase", "Mexican Cession (the Southwest)", "Gadsden Purchase"] },
+];
+
+// --- SPEED ROUND STATEMENTS ---
+const speedStatements = [
+  { text: "Eli Whitney invented the cotton gin.", ans: true },
+  { text: "The cotton gin decreased the demand for slave labor.", ans: false },
+  { text: "The cotton gin increased the demand for slave labor.", ans: true },
+  { text: "Interchangeable parts were hand-crafted and unique.", ans: false },
+  { text: "The Lowell Mill girls worked in textile factories.", ans: true },
+  { text: "Steamboats were powered by wind.", ans: false },
+  { text: "The telegraph allowed rapid long-distance communication.", ans: true },
+  { text: "Urbanization means people moving from cities to farms.", ans: false },
+  { text: "The factory system used machines and division of labor.", ans: true },
+  { text: "Push factors attract people to a new country.", ans: false },
+  { text: "Pull factors attract people to a new country.", ans: true },
+  { text: "Immigration means entering a new country.", ans: true },
+  { text: "Emigration means entering a new country.", ans: false },
+  { text: "Nativism means favoring immigrants over native-born citizens.", ans: false },
+  { text: "Xenophobia is a fear or hatred of foreigners.", ans: true },
+  { text: "The Chinese Exclusion Act welcomed Chinese immigrants.", ans: false },
+  { text: "Suffrage means the right to vote.", ans: true },
+  { text: "The Second Great Awakening was a scientific movement.", ans: false },
+  { text: "The Common School Movement pushed for free public education.", ans: true },
+  { text: "Prudence Crandall opened a school for African American girls.", ans: true },
+  { text: "John O'Sullivan coined the term 'manifest destiny'.", ans: true },
+  { text: "Manifest destiny was the belief the U.S. should stay small.", ans: false },
+  { text: "To cede means to add territory.", ans: false },
+  { text: "To annex means to add territory to a country.", ans: true },
+  { text: "The Oregon Trail was motivated by religious freedom.", ans: false },
+  { text: "The Mormon Trail was motivated by religious freedom.", ans: true },
+  { text: "The Louisiana Purchase was bought from Spain.", ans: false },
+  { text: "The Louisiana Purchase was bought from France.", ans: true },
+  { text: "The Louisiana Purchase doubled the size of the U.S.", ans: true },
+  { text: "The Treaty of Guadalupe Hidalgo ended the Mexican-American War.", ans: true },
+  { text: "The Gadsden Purchase was a large territory won in war.", ans: false },
+  { text: "The Indian Removal Act forced Native Americans east of the Mississippi.", ans: false },
+  { text: "Andrew Jackson expanded voting rights to more white men.", ans: true },
+  { text: "Diplomacy means declaring war on another country.", ans: false },
+  { text: "Mountain men were fur trappers and explorers.", ans: true },
+  { text: "Texas was annexed after settlers rebelled against Mexico.", ans: true },
+  { text: "The Mexican Cession included California.", ans: true },
+  { text: "The spinning jenny was used to harvest crops.", ans: false },
+  { text: "Cyrus McCormick invented the mechanical reaper.", ans: true },
+  { text: "Prejudice is an unfair opinion not based on facts.", ans: true },
+  { text: "The market revolution meant everyone made their own goods at home.", ans: false },
+  { text: "Railroads were a key part of the transportation revolution.", ans: true },
+  { text: "Canals connected waterways and improved trade.", ans: true },
+  { text: "Prudence Crandall's school was in Canterbury, Connecticut.", ans: true },
+  { text: "The Second Great Awakening was a religious revival.", ans: true },
+  { text: "Jacksonian Democracy gave voting rights to women.", ans: false },
+];
+
+// ========================================================================
+// STATE
+// ========================================================================
+let stats = JSON.parse(localStorage.getItem('ssStudyStats') || '{"played":0,"bestQuiz":null,"bestSpeed":null,"bestMap":null}');
+let currentMode = null;
+
+// Quiz state
+let quizOrder = [], quizIndex = 0, quizCorrect = 0, quizStreak = 0, quizUnitScores = {};
+
+// Map state
+let mapOrder = [], mapIndex = 0, mapCorrect = 0, mapPhase = 'region'; // 'region' or 'geo'
+
+// Speed state
+let speedOrder = [], speedIndex = 0, speedCorrect = 0, speedTotal = 0, speedTimer = null, speedTimeLeft = 30;
+
+// ========================================================================
+// UTILITIES
+// ========================================================================
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function flash(type) {
+  const el = document.getElementById('flashOverlay');
+  el.className = 'flash-overlay ' + type;
+  setTimeout(() => el.className = 'flash-overlay', 300);
+}
+
+function animateScore(el) {
+  el.classList.add('bump');
+  setTimeout(() => el.classList.remove('bump'), 300);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateStats() {
+  document.getElementById('statPlayed').textContent = stats.played;
+  document.getElementById('statBestQuiz').textContent = stats.bestQuiz !== null ? stats.bestQuiz + '%' : '\u2014';
+  document.getElementById('statBestSpeed').textContent = stats.bestSpeed !== null ? stats.bestSpeed : '\u2014';
+  document.getElementById('statBestMap').textContent = stats.bestMap !== null ? stats.bestMap + '%' : '\u2014';
+}
+
+function saveStats() {
+  localStorage.setItem('ssStudyStats', JSON.stringify(stats));
+  updateStats();
+}
+
+function goHome() {
+  if (speedTimer) { clearInterval(speedTimer); speedTimer = null; }
+  showScreen('startScreen');
+  updateStats();
+}
+
+// ========================================================================
+// CONFETTI
+// ========================================================================
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const particles = [];
+  const colors = ['#d4a843','#f0d078','#3dd68c','#7da3ff','#f0555a','#fff'];
+  for (let i = 0; i < 120; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      w: Math.random() * 8 + 4,
+      h: Math.random() * 6 + 3,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vy: Math.random() * 4 + 2,
+      vx: (Math.random() - 0.5) * 3,
+      rot: Math.random() * 360,
+      vr: (Math.random() - 0.5) * 8,
+      opacity: 1,
+    });
+  }
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+    particles.forEach(p => {
+      p.y += p.vy;
+      p.x += p.vx;
+      p.rot += p.vr;
+      if (frame > 60) p.opacity -= 0.015;
+      if (p.opacity <= 0) return;
+      alive = true;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.globalAlpha = Math.max(0, p.opacity);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    frame++;
+    if (alive) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  draw();
+}
+
+// ========================================================================
+// QUIZ MODE
+// ========================================================================
+function startQuiz() {
+  currentMode = 'quiz';
+  quizOrder = shuffle(quizQuestions).slice(0, 25);
+  quizIndex = 0; quizCorrect = 0; quizStreak = 0;
+  quizUnitScores = {};
+  showScreen('quizScreen');
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const q = quizOrder[quizIndex];
+  document.getElementById('quizUnit').textContent = q.unit;
+  document.getElementById('quizQuestion').textContent = q.q;
+  document.getElementById('quizProgress').textContent = `${quizIndex + 1} / ${quizOrder.length}`;
+  document.getElementById('quizProgressBar').style.width = ((quizIndex) / quizOrder.length * 100) + '%';
+  document.getElementById('quizScore').textContent = quizCorrect;
+  document.getElementById('quizNextWrap').classList.add('hidden');
+
+  // Update streak badge
+  const badge = document.getElementById('streakBadge');
+  document.getElementById('streakCount').textContent = quizStreak;
+  if (quizStreak >= 3) badge.classList.add('visible');
+  else badge.classList.remove('visible');
+
+  const answersEl = document.getElementById('quizAnswers');
+  const shuffled = shuffle(q.choices);
+  const letters = ['A', 'B', 'C', 'D'];
+  answersEl.innerHTML = shuffled.map((c, i) => `
+    <button class="answer-btn" onclick="selectQuizAnswer(this, '${c.replace(/'/g, "\\'")}')">
+      <span class="letter">${letters[i]}</span>
+      <span>${c}</span>
+    </button>
+  `).join('');
+}
+
+function selectQuizAnswer(btn, selected) {
+  const q = quizOrder[quizIndex];
+  const correct = selected === q.a;
+  const unit = q.unit;
+  if (!quizUnitScores[unit]) quizUnitScores[unit] = { correct: 0, total: 0 };
+  quizUnitScores[unit].total++;
+
+  // Lock all buttons
+  document.querySelectorAll('#quizAnswers .answer-btn').forEach(b => {
+    b.classList.add('locked');
+    if (b.querySelector('span:last-child').textContent === q.a) {
+      b.classList.add('correct-answer');
+    }
+  });
+
+  if (correct) {
+    btn.classList.add('correct-answer');
+    quizCorrect++;
+    quizStreak++;
+    quizUnitScores[unit].correct++;
+    flash('correct');
+    animateScore(document.getElementById('quizScore'));
+    document.getElementById('quizScore').textContent = quizCorrect;
+    const badge = document.getElementById('streakBadge');
+    document.getElementById('streakCount').textContent = quizStreak;
+    if (quizStreak >= 3) badge.classList.add('visible');
+  } else {
+    btn.classList.add('wrong-answer');
+    quizStreak = 0;
+    flash('wrong');
+    document.getElementById('streakBadge').classList.remove('visible');
+  }
+
+  document.getElementById('quizNextWrap').classList.remove('hidden');
+}
+
+function nextQuizQuestion() {
+  quizIndex++;
+  if (quizIndex >= quizOrder.length) {
+    finishQuiz();
+  } else {
+    renderQuizQuestion();
+  }
+}
+
+function finishQuiz() {
+  const pct = Math.round(quizCorrect / quizOrder.length * 100);
+  stats.played++;
+  if (stats.bestQuiz === null || pct > stats.bestQuiz) stats.bestQuiz = pct;
+  saveStats();
+  showResults(quizCorrect, quizOrder.length, 'quiz', quizUnitScores);
+}
+
+// ========================================================================
+// MAP MODE
+// ========================================================================
+function startMap() {
+  currentMode = 'map';
+  mapCorrect = 0; mapIndex = 0;
+  // Combine region + geo questions
+  const regionQs = shuffle(mapRegionQuestions).map(q => ({ ...q, type: 'region' }));
+  const geoQs = shuffle(mapGeoQuestions).map(q => ({ ...q, type: 'geo' }));
+  mapOrder = [...regionQs, ...geoQs];
+  showScreen('mapScreen');
+  resetMapRegions();
+  renderMapQuestion();
+}
+
+function resetMapRegions() {
+  ['regionA','regionB','regionC','regionD','regionE'].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('selected','correct-region','wrong-region');
+    el.onclick = null;
+  });
+}
+
+function renderMapQuestion() {
+  const q = mapOrder[mapIndex];
+  document.getElementById('mapProgress').textContent = `${mapIndex + 1} / ${mapOrder.length}`;
+  document.getElementById('mapProgressBar').style.width = (mapIndex / mapOrder.length * 100) + '%';
+  document.getElementById('mapScore').textContent = mapCorrect;
+  document.getElementById('mapNextWrap').classList.add('hidden');
+  document.getElementById('mapAnswerBtns').classList.add('hidden');
+  document.getElementById('mapAnswerBtns').innerHTML = '';
+  resetMapRegions();
+
+  if (q.type === 'region') {
+    document.getElementById('mapPrompt').textContent = 'Click on the region';
+    document.getElementById('mapTarget').textContent = q.target;
+    document.getElementById('mapContainer').classList.remove('hidden');
+
+    ['regionA','regionB','regionC','regionD','regionE'].forEach(id => {
+      document.getElementById(id).onclick = () => selectMapRegion(id);
+    });
+  } else {
+    document.getElementById('mapPrompt').textContent = 'Geographic Question';
+    document.getElementById('mapTarget').textContent = q.q;
+    document.getElementById('mapContainer').classList.remove('hidden');
+    // Show multiple choice below map
+    const answersEl = document.getElementById('mapAnswerBtns');
+    answersEl.classList.remove('hidden');
+    const shuffled = shuffle(q.choices);
+    const letters = ['A','B','C','D'];
+    answersEl.innerHTML = shuffled.map((c, i) => `
+      <button class="answer-btn" onclick="selectMapGeoAnswer(this, '${c.replace(/'/g, "\\'")}')">
+        <span class="letter">${letters[i]}</span>
+        <span>${c}</span>
+      </button>
+    `).join('');
+  }
+}
+
+function selectMapRegion(clickedId) {
+  const q = mapOrder[mapIndex];
+  // Disable further clicks
+  ['regionA','regionB','regionC','regionD','regionE'].forEach(id => {
+    document.getElementById(id).onclick = null;
+  });
+
+  if (clickedId === q.regionId) {
+    document.getElementById(clickedId).classList.add('correct-region');
+    mapCorrect++;
+    flash('correct');
+    animateScore(document.getElementById('mapScore'));
+    document.getElementById('mapScore').textContent = mapCorrect;
+  } else {
+    document.getElementById(clickedId).classList.add('wrong-region');
+    document.getElementById(q.regionId).classList.add('correct-region');
+    flash('wrong');
+  }
+  document.getElementById('mapNextWrap').classList.remove('hidden');
+}
+
+function selectMapGeoAnswer(btn, selected) {
+  const q = mapOrder[mapIndex];
+  const correct = selected === q.a;
+
+  document.querySelectorAll('#mapAnswerBtns .answer-btn').forEach(b => {
+    b.classList.add('locked');
+    if (b.querySelector('span:last-child').textContent === q.a) {
+      b.classList.add('correct-answer');
+    }
+  });
+
+  if (correct) {
+    btn.classList.add('correct-answer');
+    mapCorrect++;
+    flash('correct');
+    animateScore(document.getElementById('mapScore'));
+    document.getElementById('mapScore').textContent = mapCorrect;
+  } else {
+    btn.classList.add('wrong-answer');
+    flash('wrong');
+  }
+  document.getElementById('mapNextWrap').classList.remove('hidden');
+}
+
+function nextMapQuestion() {
+  mapIndex++;
+  if (mapIndex >= mapOrder.length) {
+    finishMap();
+  } else {
+    renderMapQuestion();
+  }
+}
+
+function finishMap() {
+  const pct = Math.round(mapCorrect / mapOrder.length * 100);
+  stats.played++;
+  if (stats.bestMap === null || pct > stats.bestMap) stats.bestMap = pct;
+  saveStats();
+  showResults(mapCorrect, mapOrder.length, 'map', null);
+}
+
+// ========================================================================
+// SPEED ROUND
+// ========================================================================
+function startSpeed() {
+  currentMode = 'speed';
+  speedCorrect = 0; speedTotal = 0; speedIndex = 0;
+  speedTimeLeft = 30;
+  speedOrder = shuffle(speedStatements);
+  showScreen('speedScreen');
+  document.getElementById('speedTimer').textContent = '30';
+  document.getElementById('speedTimer').classList.remove('danger');
+  document.getElementById('speedScoreDisplay').textContent = '0';
+  document.getElementById('speedSubScore').textContent = '0 correct';
+  document.getElementById('speedTrue').disabled = true;
+  document.getElementById('speedFalse').disabled = true;
+  document.getElementById('speedStatement').textContent = 'Get ready...';
+
+  // Countdown 3, 2, 1
+  let count = 3;
+  document.getElementById('speedStatement').innerHTML = `<span style="font-size:48px;font-weight:900;color:var(--gold-light);font-family:'Playfair Display',serif;">${count}</span>`;
+  const countdownInterval = setInterval(() => {
+    count--;
+    if (count > 0) {
+      document.getElementById('speedStatement').innerHTML = `<span style="font-size:48px;font-weight:900;color:var(--gold-light);font-family:'Playfair Display',serif;">${count}</span>`;
+    } else {
+      clearInterval(countdownInterval);
+      document.getElementById('speedTrue').disabled = false;
+      document.getElementById('speedFalse').disabled = false;
+      renderSpeedStatement();
+      startSpeedTimer();
+    }
+  }, 700);
+}
+
+function startSpeedTimer() {
+  speedTimer = setInterval(() => {
+    speedTimeLeft--;
+    document.getElementById('speedTimer').textContent = speedTimeLeft;
+    if (speedTimeLeft <= 10) document.getElementById('speedTimer').classList.add('danger');
+    if (speedTimeLeft <= 0) {
+      clearInterval(speedTimer);
+      speedTimer = null;
+      finishSpeed();
+    }
+  }, 1000);
+}
+
+function renderSpeedStatement() {
+  if (speedIndex >= speedOrder.length) {
+    speedOrder = shuffle(speedStatements);
+    speedIndex = 0;
+  }
+  document.getElementById('speedStatement').textContent = speedOrder[speedIndex].text;
+}
+
+function answerSpeed(answer) {
+  const q = speedOrder[speedIndex];
+  speedTotal++;
+  if (answer === q.ans) {
+    speedCorrect++;
+    flash('correct');
+  } else {
+    flash('wrong');
+  }
+  document.getElementById('speedScoreDisplay').textContent = speedCorrect;
+  animateScore(document.getElementById('speedScoreDisplay'));
+  document.getElementById('speedSubScore').textContent = speedCorrect + ' correct';
+  speedIndex++;
+  renderSpeedStatement();
+}
+
+function endSpeed() {
+  if (speedTimer) { clearInterval(speedTimer); speedTimer = null; }
+  goHome();
+}
+
+function finishSpeed() {
+  document.getElementById('speedTrue').disabled = true;
+  document.getElementById('speedFalse').disabled = true;
+  stats.played++;
+  if (stats.bestSpeed === null || speedCorrect > stats.bestSpeed) stats.bestSpeed = speedCorrect;
+  saveStats();
+  showResults(speedCorrect, speedTotal, 'speed', null);
+}
+
+// ========================================================================
+// RESULTS
+// ========================================================================
+function showResults(correct, total, mode, unitScores) {
+  showScreen('resultsScreen');
+  const pct = total > 0 ? Math.round(correct / total * 100) : 0;
+  const ring = document.getElementById('resultRing');
+  const pctEl = document.getElementById('resultPct');
+  const circumference = 2 * Math.PI * 70; // ~440
+  const offset = circumference - (pct / 100) * circumference;
+
+  // Reset animation
+  ring.style.strokeDashoffset = circumference;
+  ring.className.baseVal = 'fill-ring';
+  pctEl.className = 'pct';
+
+  let grade, msg, sub;
+  if (pct >= 90) { grade = 'great'; msg = 'Outstanding!'; sub = 'You are ready for tomorrow.'; }
+  else if (pct >= 70) { grade = 'ok'; msg = 'Good work!'; sub = 'Review the ones you missed and try again.'; }
+  else { grade = 'low'; msg = 'Keep studying!'; sub = 'Focus on the topics you missed and retry.'; }
+
+  ring.classList.add(grade);
+  pctEl.classList.add(grade);
+
+  if (mode === 'speed') {
+    pctEl.textContent = correct;
+    document.getElementById('resultOf').textContent = `${correct} of ${total} in 30 sec`;
+    if (correct >= 20) { msg = 'Lightning fast!'; sub = 'Incredible speed and accuracy!'; }
+    else if (correct >= 12) { msg = 'Good speed!'; sub = 'Try to beat your record next time.'; }
+    else { msg = 'Keep practicing!'; sub = 'Speed comes with mastery of the material.'; }
+  } else {
+    pctEl.textContent = pct + '%';
+    document.getElementById('resultOf').textContent = `${correct} / ${total}`;
+  }
+
+  document.getElementById('resultMessage').textContent = msg;
+  document.getElementById('resultSub').textContent = sub;
+
+  // Animate ring
+  setTimeout(() => {
+    ring.style.strokeDashoffset = offset;
+  }, 100);
+
+  // Confetti for high scores
+  if (pct >= 80 || (mode === 'speed' && correct >= 15)) {
+    setTimeout(launchConfetti, 600);
+  }
+
+  // Breakdown
+  const breakdownEl = document.getElementById('resultBreakdown');
+  if (unitScores && Object.keys(unitScores).length > 0) {
+    breakdownEl.innerHTML = '<h3>Score Breakdown by Unit</h3>';
+    for (const [unit, sc] of Object.entries(unitScores)) {
+      const unitPct = Math.round(sc.correct / sc.total * 100);
+      const cls = unitPct >= 70 ? 'good' : 'bad';
+      breakdownEl.innerHTML += `
+        <div class="breakdown-card ${cls}">
+          <span class="unit-name">${unit}</span>
+          <span class="unit-score">${sc.correct}/${sc.total} (${unitPct}%)</span>
+        </div>`;
+    }
+  } else {
+    breakdownEl.innerHTML = '';
+  }
+
+  // Wire replay button
+  document.getElementById('resultReplay').onclick = () => replayMode();
+}
+
+function replayMode() {
+  if (currentMode === 'quiz') startQuiz();
+  else if (currentMode === 'map') startMap();
+  else if (currentMode === 'speed') startSpeed();
+}
+
+// ========================================================================
+// KEYBOARD SUPPORT
+// ========================================================================
+document.addEventListener('keydown', (e) => {
+  // Quiz: A/B/C/D or 1/2/3/4 to select answers
+  if (document.getElementById('quizScreen').classList.contains('active')) {
+    const btns = document.querySelectorAll('#quizAnswers .answer-btn:not(.locked)');
+    if (btns.length > 0) {
+      const keyMap = { 'a': 0, 'b': 1, 'c': 2, 'd': 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+      if (keyMap[e.key.toLowerCase()] !== undefined) {
+        btns[keyMap[e.key.toLowerCase()]]?.click();
+      }
+    }
+    if ((e.key === 'Enter' || e.key === ' ') && !document.getElementById('quizNextWrap').classList.contains('hidden')) {
+      e.preventDefault();
+      nextQuizQuestion();
+    }
+  }
+
+  // Speed: left arrow / T = true, right arrow / F = false
+  if (document.getElementById('speedScreen').classList.contains('active') && speedTimer) {
+    if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 't') answerSpeed(true);
+    if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'f') answerSpeed(false);
+  }
+
+  // Map: Enter for next
+  if (document.getElementById('mapScreen').classList.contains('active')) {
+    if ((e.key === 'Enter' || e.key === ' ') && !document.getElementById('mapNextWrap').classList.contains('hidden')) {
+      e.preventDefault();
+      nextMapQuestion();
+    }
+    // A/B/C/D for geo answers
+    const geoBtns = document.querySelectorAll('#mapAnswerBtns .answer-btn:not(.locked)');
+    if (geoBtns.length > 0) {
+      const keyMap = { 'a': 0, 'b': 1, 'c': 2, 'd': 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+      if (keyMap[e.key.toLowerCase()] !== undefined) {
+        geoBtns[keyMap[e.key.toLowerCase()]]?.click();
+      }
+    }
+  }
+});
+
+// ========================================================================
+// INIT
+// ========================================================================
+updateStats();
+</script>
+</body>
+</html>
