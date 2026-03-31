@@ -30,9 +30,14 @@ h1,h2,h3,h4{font-family:'Playfair Display',serif}
   margin-bottom:.8rem;flex-wrap:wrap;gap:.4rem;
 }
 .top-bar .trail-name{font-family:'Playfair Display',serif;color:var(--amber);font-size:1.1rem}
-.top-bar .supplies{display:flex;align-items:center;gap:.4rem;font-weight:600}
+.top-bar .supplies{display:flex;align-items:center;gap:.4rem;font-weight:600;position:relative}
 .top-bar .supplies svg{width:22px;height:22px}
 .top-bar .progress-text{color:var(--muted);font-size:.85rem}
+
+.supply-count{transition:color .3s}
+.supply-count.green{color:#4caf50}
+.supply-count.yellow{color:#e8c96a}
+.supply-count.red{color:#e74c3c}
 
 /* ---------- PROGRESS BAR ---------- */
 .progress-wrap{width:100%;max-width:880px;height:6px;background:#3a3228;border-radius:3px;margin-bottom:.6rem}
@@ -45,7 +50,7 @@ h1,h2,h3,h4{font-family:'Playfair Display',serif}
 }
 .map-wrap svg{width:100%;height:auto;display:block}
 
-/* ---------- EVENT CARD ---------- */
+/* ---------- EVENT CARD (question) ---------- */
 .event-card{
   width:100%;max-width:620px;background:linear-gradient(135deg,#f5ecd4,#ece0c0);
   border-radius:12px;padding:1.6rem 1.8rem;color:#2a2215;position:relative;
@@ -65,6 +70,7 @@ h1,h2,h3,h4{font-family:'Playfair Display',serif}
 .choice-btn.correct{background:#c8e6c9;border-color:#4caf50;color:#1b5e20}
 .choice-btn.wrong{background:#ffcdd2;border-color:#e74c3c;color:#b71c1c}
 .choice-btn:disabled{cursor:default;opacity:.85}
+.choice-btn.eliminated{opacity:.35;text-decoration:line-through;pointer-events:none}
 
 .feedback{margin-top:1rem;padding:.8rem 1rem;border-radius:8px;font-size:.95rem;line-height:1.5;display:none}
 .feedback.correct-fb{background:#e8f5e9;border:1px solid #81c784;color:#2e7d32}
@@ -78,10 +84,87 @@ h1,h2,h3,h4{font-family:'Playfair Display',serif}
 }
 .continue-btn:hover{background:var(--amber-light)}
 .continue-btn:disabled{opacity:.4;cursor:default}
+
+/* ---------- LIFELINE BUTTONS ---------- */
+.lifelines{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}
+.lifeline-btn{
+  background:#2a2215;color:var(--parchment);border:2px solid #5a4e3a;border-radius:8px;
+  padding:.45rem .8rem;font-size:.82rem;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:.35rem;font-weight:600;
+}
+.lifeline-btn:hover:not(:disabled){border-color:var(--amber);background:#3d3225}
+.lifeline-btn:disabled{opacity:.35;cursor:default}
+.lifeline-btn .cost{color:var(--amber);font-size:.75rem}
+
+/* ---------- RANDOM EVENT CARD ---------- */
+.random-event-card{
+  width:100%;max-width:620px;background:linear-gradient(135deg,#e0d4c0,#d4c8a8);
+  border-radius:12px;padding:1.6rem 1.8rem;color:#2a2215;position:relative;
+  box-shadow:0 8px 32px rgba(0,0,0,.45);border:3px solid #8b6914;
+}
+.random-event-card::before{
+  content:'';position:absolute;inset:6px;border:1px solid #a08040;border-radius:8px;pointer-events:none;
+}
+.random-event-card .event-icon{font-size:2rem;margin-bottom:.6rem;display:block}
+.random-event-card .event-title{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;margin-bottom:.4rem;color:#5a3e10}
+.random-event-card .event-desc{font-style:italic;color:#6b5c3e;margin-bottom:1.2rem;line-height:1.5}
+.random-event-choices{display:flex;flex-direction:column;gap:.55rem}
+.random-event-btn{
+  background:#fff8e8;border:2px solid #a08040;border-radius:8px;padding:.7rem 1rem;
+  font-size:.95rem;cursor:pointer;text-align:left;transition:all .2s;color:#2a2215;
+}
+.random-event-btn:hover:not(:disabled){background:#f5ecd4;border-color:#8b6914;transform:translateX(4px)}
+.random-event-btn:disabled{cursor:default;opacity:.7}
+.random-event-result{
+  margin-top:1rem;padding:.8rem 1rem;border-radius:8px;font-size:.95rem;line-height:1.5;
+  font-weight:600;display:none;
+}
+.random-event-result.show{display:block}
+.random-event-result.good{background:#e8f5e9;border:1px solid #81c784;color:#2e7d32}
+.random-event-result.bad{background:#fce4ec;border:1px solid #ef9a9a;color:#c62828}
+.random-event-result.neutral{background:#fff8e8;border:1px solid #c9b98a;color:#6b5c3e}
+
+/* ---------- TRAVEL CARD ---------- */
+.travel-card{
+  width:100%;max-width:620px;background:linear-gradient(135deg,#2e2820,#3a3228);
+  border-radius:12px;padding:2rem;color:var(--text);text-align:center;
+  box-shadow:0 8px 32px rgba(0,0,0,.45);border:1px solid #4a4030;
+}
+.travel-card h3{font-size:1.3rem;color:var(--amber);margin-bottom:.6rem}
+.travel-card p{color:var(--muted);margin-bottom:.4rem;line-height:1.5}
+.travel-dots{display:flex;justify-content:center;gap:.4rem;margin:1rem 0}
+.travel-dots span{width:8px;height:8px;background:var(--amber);border-radius:50%;animation:dotPulse 1.2s ease infinite}
+.travel-dots span:nth-child(2){animation-delay:.2s}
+.travel-dots span:nth-child(3){animation-delay:.4s}
+@keyframes dotPulse{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* ---------- SUPPLY LOG ---------- */
+.supply-log{
+  width:100%;max-width:620px;margin-top:.8rem;background:var(--bg2);border:1px solid #3a3228;
+  border-radius:8px;overflow:hidden;
+}
+.supply-log summary{
+  cursor:pointer;padding:.5rem .8rem;color:var(--muted);font-size:.82rem;
+  user-select:none;
+}
+.supply-log summary:hover{color:var(--text)}
+.supply-log-entries{max-height:180px;overflow-y:auto;padding:0 .8rem .5rem}
+.supply-log-entry{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:.25rem 0;border-bottom:1px solid #2a2518;font-size:.8rem;
+}
+.supply-log-entry:last-child{border-bottom:none}
+.supply-log-entry .sle-text{color:var(--muted)}
+.supply-log-entry .sle-amount.positive{color:#4caf50;font-weight:700}
+.supply-log-entry .sle-amount.negative{color:#e74c3c;font-weight:700}
+.supply-log-entry .sle-amount.neutral{color:var(--muted)}
+
+/* ---------- FLOATING SUPPLY CHANGE ---------- */
 .supply-change{
   position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
   font-size:2.5rem;font-weight:900;pointer-events:none;z-index:100;
   animation:floatUp 1.2s ease forwards;font-family:'Playfair Display',serif;
+  text-shadow:0 2px 8px rgba(0,0,0,.5);
 }
 @keyframes floatUp{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-120%) scale(1.3)}}
 
@@ -156,9 +239,11 @@ h1,h2,h3,h4{font-family:'Playfair Display',serif}
 /* ---------- RESPONSIVE ---------- */
 @media(max-width:600px){
   .start-content h1{font-size:2rem}
-  .event-card{padding:1.2rem}
+  .event-card,.random-event-card,.travel-card{padding:1.2rem}
   .stats{gap:1rem}
   .top-bar{font-size:.85rem}
+  .lifelines{gap:.35rem}
+  .lifeline-btn{font-size:.75rem;padding:.35rem .6rem}
 }
 </style>
 </head>
@@ -170,7 +255,7 @@ h1,h2,h3,h4{font-family:'Playfair Display',serif}
   <div class="start-content">
     <h1>Westward Bound</h1>
     <p class="subtitle">Q3 Social Studies Study Adventure</p>
-    <p class="intro">The year is 1848. America is expanding westward, driven by dreams of land, freedom, and opportunity. Choose your trail and answer questions to survive the journey. Every correct answer earns supplies; every wrong answer costs you dearly. Will you make it?</p>
+    <p class="intro">The year is 1848. America is expanding westward, driven by dreams of land, freedom, and opportunity. Choose your trail and manage your supplies to survive the journey. Every correct answer earns provisions; random events will test your frontier judgment. Will your party make it?</p>
     <div class="trail-choices">
       <button class="trail-btn oregon" onclick="startGame('oregon')">
         <div class="tname">Oregon Trail</div>
@@ -194,19 +279,19 @@ h1,h2,h3,h4{font-family:'Playfair Display',serif}
     <div class="trail-name" id="trail-label"></div>
     <div class="supplies">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a4 4 0 0 0-8 0v2"/></svg>
-      <span id="supply-count">100</span> supplies
+      <span id="supply-count" class="supply-count green">100</span> supplies
     </div>
     <div class="progress-text">Stop <span id="stop-num">1</span> of <span id="stop-total">15</span></div>
   </div>
   <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
   <div class="map-wrap" id="game-map-wrap"></div>
-  <div class="event-card" id="event-card">
-    <p class="event-flavor" id="event-flavor"></p>
-    <p class="event-question" id="event-question"></p>
-    <div class="choices" id="choices"></div>
-    <div class="feedback" id="feedback"></div>
-    <button class="continue-btn" id="continue-btn" onclick="nextStop()" disabled>Continue Journey</button>
+  <div id="game-content-area">
+    <!-- Travel card, event card, or question card gets rendered here dynamically -->
   </div>
+  <details class="supply-log" id="supply-log">
+    <summary>Supply Log</summary>
+    <div class="supply-log-entries" id="supply-log-entries"></div>
+  </details>
 </div>
 
 <!-- ============ RESULTS SCREEN ============ -->
@@ -226,7 +311,6 @@ h1,h2,h3,h4{font-family:'Playfair Display',serif}
 <script>
 // ================ MAP SVG ================
 function buildMapSVG(showTrails) {
-  // Realistic simplified US outline using curves
   const usOutline = `M 130,95 C 132,93 136,90 140,88 C 146,85 152,82 160,80
     C 168,78 176,76 185,75 C 194,74 202,74 210,75 C 216,76 222,78 228,80
     C 232,82 236,82 240,81 C 245,80 250,78 256,78 C 262,78 267,80 272,83
@@ -288,7 +372,6 @@ function buildMapSVG(showTrails) {
     C 88,124 90,118 92,112
     C 96,104 102,100 110,96 C 118,94 126,96 130,95 Z`;
 
-  // Territory regions with proper curved boundaries
   const regions = [
     {
       id: 'original', label: 'Original\nStates',
@@ -366,7 +449,6 @@ function buildMapSVG(showTrails) {
     }
   ];
 
-  // Mississippi River with realistic meandering curves
   const mississippi = `M 234,88
     C 236,96 238,104 236,112
     C 234,120 231,128 232,136
@@ -379,7 +461,6 @@ function buildMapSVG(showTrails) {
     C 234,312 238,320 236,330
     C 234,340 232,348 234,356`;
 
-  // Rocky Mountains with peak shapes along a curved spine
   const rockiesSpine = [
     [118,88],[120,96],[122,104],[124,112],[126,120],[128,128],
     [131,136],[134,144],[137,152],[140,160],[144,168],[148,176],
@@ -393,12 +474,10 @@ function buildMapSVG(showTrails) {
     if (i === 0) {
       rockiesPath += `M ${x},${y} `;
     } else {
-      // Draw small peak triangles
       rockiesPath += `L ${x-5},${y-6} L ${x},${y-12} L ${x+5},${y-6} L ${x},${y} `;
     }
   });
 
-  // Trail waypoints
   const trailData = {
     oregon: {
       color: '#5b9bd5', label: 'Oregon Trail',
@@ -418,16 +497,11 @@ function buildMapSVG(showTrails) {
   };
 
   let svg = `<svg viewBox="-10 60 690 360" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',system-ui,sans-serif">`;
-
-  // Water background for oceans
   svg += `<rect x="-10" y="60" width="690" height="360" fill="#162230" rx="6"/>`;
-
-  // Ocean labels
   svg += `<text x="656" y="240" fill="#3a6080" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="3" transform="rotate(-90,656,240)" opacity=".6">ATLANTIC OCEAN</text>`;
   svg += `<text x="6" y="200" fill="#3a6080" font-size="13" font-weight="700" text-anchor="middle" letter-spacing="3" transform="rotate(-90,6,200)" opacity=".6">PACIFIC OCEAN</text>`;
   svg += `<text x="380" y="412" fill="#3a6080" font-size="12" font-weight="700" text-anchor="middle" letter-spacing="4" opacity=".6">GULF OF MEXICO</text>`;
 
-  // Territory fills
   regions.forEach(r => {
     svg += `<path d="${r.path}" fill="${r.color}" opacity=".25" stroke="${r.color}" stroke-width=".8" stroke-opacity=".4"/>`;
     const lines = r.label.split('\n');
@@ -436,18 +510,12 @@ function buildMapSVG(showTrails) {
     });
   });
 
-  // US outline
   svg += `<path d="${usOutline}" fill="none" stroke="#9e9688" stroke-width="2" opacity=".55"/>`;
-
-  // Mississippi River
   svg += `<path d="${mississippi}" fill="none" stroke="#5b9bd5" stroke-width="2.5" opacity=".55" stroke-linecap="round"/>`;
   svg += `<text x="248" y="222" fill="#5b9bd5" font-size="8" font-weight="600" opacity=".65" transform="rotate(-82,248,222)">Mississippi R.</text>`;
-
-  // Rocky Mountains
   svg += `<path d="${rockiesPath}" fill="none" stroke="#8a7e6e" stroke-width="1.8" opacity=".65" stroke-linecap="round" stroke-linejoin="round"/>`;
   svg += `<text x="165" y="110" fill="#8a7e6e" font-size="9" font-weight="600" opacity=".6" transform="rotate(-72,165,110)">Rocky Mountains</text>`;
 
-  // Trails
   if (showTrails) {
     Object.keys(trailData).forEach(tid => {
       const t = trailData[tid];
@@ -458,19 +526,14 @@ function buildMapSVG(showTrails) {
         d += ` Q ${cx},${cy} ${cur[0]},${cur[1]}`;
       }
       svg += `<path d="${d}" fill="none" stroke="${t.color}" stroke-width="2.5" stroke-dasharray="8,5" opacity=".85" stroke-linecap="round"/>`;
-      // Start marker
       svg += `<circle cx="${t.points[0][0]}" cy="${t.points[0][1]}" r="4" fill="${t.color}" opacity=".9"/>`;
-      // End marker
       const ep = t.points[t.points.length - 1];
       svg += `<circle cx="${ep[0]}" cy="${ep[1]}" r="4" fill="${t.color}" stroke="#fff" stroke-width="1" opacity=".9"/>`;
-      // Trail label along middle
       const mid = t.points[Math.floor(t.points.length * 0.4)];
       const labelOffset = tid === 'mormon' ? 14 : (tid === 'california' ? 14 : -10);
       svg += `<text x="${mid[0] + 10}" y="${mid[1] + labelOffset}" fill="${t.color}" font-size="9.5" font-weight="700" opacity=".9">${t.label}</text>`;
-      // Endpoint label
       svg += `<text x="${t.endXY[0]}" y="${t.endXY[1]}" fill="${t.color}" font-size="8" font-weight="600" opacity=".85">${t.endLabel}</text>`;
     });
-    // Start labels
     svg += `<text x="276" y="260" fill="#ccc" font-size="7.5" text-anchor="start" opacity=".8">Independence, MO</text>`;
     svg += `<text x="305" y="280" fill="#66bb6a" font-size="7.5" text-anchor="start" opacity=".8">Nauvoo, IL</text>`;
   }
@@ -620,6 +683,83 @@ const FLAVOR_TEXTS = {
   ]
 };
 
+// ================ RANDOM EVENTS ================
+const RANDOM_EVENTS = [
+  {
+    icon: '\u{1F30A}',
+    title: 'River Crossing',
+    desc: 'You reach a swollen river. The current is fast and the water is deep. How will you cross?',
+    options: [
+      { text: 'Pay 15 supplies for the ferry (safe passage)', cost: -15, risk: 0, successMsg: 'The ferry carries you safely across. A wise use of supplies.', failMsg: '' },
+      { text: 'Ford the river for free (risky)', cost: 0, risk: 0.30, successMsg: 'You make it across! The water was cold but your wagon held.', failMsg: 'Disaster! The current sweeps away provisions. -20 supplies.', failCost: -20 }
+    ]
+  },
+  {
+    icon: '\u{1F328}\u{FE0F}',
+    title: 'Harsh Weather',
+    desc: 'A blizzard is approaching fast. Snow is already falling and visibility is dropping.',
+    options: [
+      { text: 'Set up camp and wait it out (-10 supplies for shelter)', cost: -10, risk: 0, successMsg: 'You hunker down safely. The storm passes overnight.', failMsg: '' },
+      { text: 'Push through the blizzard (risky)', cost: 0, risk: 0.40, successMsg: 'You push through and make it! The wind dies down.', failMsg: 'The blizzard hits hard. Frostbite and lost goods. -25 supplies.', failCost: -25 }
+    ]
+  },
+  {
+    icon: '\u{1F6DE}',
+    title: 'Broken Wheel',
+    desc: 'Your wagon wheel cracked on a rock! The wagon can barely move.',
+    options: [
+      { text: 'Repair it properly (-12 supplies for parts)', cost: -12, risk: 0, successMsg: 'You find a carpenter among the travelers. Good as new!', failMsg: '' },
+      { text: 'Try to limp along without repair (risky)', cost: 0, risk: 0.50, successMsg: 'You nurse it along carefully. It holds together!', failMsg: 'The wheel snaps completely. Emergency repairs cost dearly. -25 supplies.', failCost: -25 }
+    ]
+  },
+  {
+    icon: '\u{1F3EA}',
+    title: 'Trading Post',
+    desc: 'You find a frontier trading post with a weathered sign swinging in the wind.',
+    options: [
+      { text: 'Trade goods for provisions (spend 10, gain 25)', cost: -10, risk: 0, bonus: 25, successMsg: 'A fair deal! Your extra cloth and tools fetch good provisions. Net +15 supplies.', failMsg: '' },
+      { text: 'Buy a hint token for future questions (spend 15)', cost: -15, risk: 0, grantFiftyFifty: true, successMsg: 'The trader gives you a sealed letter of local knowledge. You gain a free 50/50 lifeline!', failMsg: '' },
+      { text: 'Keep moving (nothing happens)', cost: 0, risk: 0, successMsg: 'You wave to the trader and continue on your way.', failMsg: '' }
+    ]
+  },
+  {
+    icon: '\u{1FA7A}',
+    title: 'Illness',
+    desc: 'A member of your party falls ill with a fever. They can barely stand.',
+    options: [
+      { text: 'Buy medicine from a passing doctor (-15 supplies)', cost: -15, risk: 0, successMsg: 'The medicine works quickly. Your companion recovers by morning.', failMsg: '' },
+      { text: 'Rest for a day and hope they recover (-8 supplies, risky)', cost: -8, risk: 0.30, successMsg: 'After a day of rest and hot soup, they pull through!', failMsg: 'The illness worsens. You lose valuable time and supplies. -20 more supplies.', failCost: -20 }
+    ]
+  },
+  {
+    icon: '\u{1F91D}',
+    title: 'Friendly Natives',
+    desc: 'A local tribe approaches your wagon. They seem friendly and offer to trade.',
+    options: [
+      { text: 'Trade fairly (+10 supplies)', cost: 0, risk: 0, bonus: 10, successMsg: 'You exchange stories and goods. They share dried meat and berries. +10 supplies.', failMsg: '' },
+      { text: 'Politely decline (nothing happens)', cost: 0, risk: 0, successMsg: 'You thank them warmly and continue on your journey.', failMsg: '' }
+    ]
+  },
+  {
+    icon: '\u{1F9AC}',
+    title: 'Hunting Opportunity',
+    desc: 'You spot a herd of bison grazing near the trail. Fresh meat would go a long way.',
+    options: [
+      { text: 'Go hunting (65% chance of success)', cost: 0, risk: 0.35, bonus: 20, successMsg: 'A successful hunt! Plenty of meat to smoke and store. +20 supplies.', failMsg: 'The herd scatters before you get close. Wasted time and ammunition. -5 supplies.', failCost: -5 },
+      { text: 'Keep moving (nothing happens)', cost: 0, risk: 0, successMsg: 'You admire the herd from a distance and press on.', failMsg: '' }
+    ]
+  },
+  {
+    icon: '\u{1F3F4}\u{200D}\u{2620}\u{FE0F}',
+    title: 'Bandits',
+    desc: 'Bandits approach your wagon on horseback! They block the trail ahead.',
+    options: [
+      { text: 'Pay them off (-20 supplies, safe)', cost: -20, risk: 0, successMsg: 'You hand over some goods. They tip their hats and ride off.', failMsg: '' },
+      { text: 'Fight back! (55% chance of winning)', cost: 0, risk: 0.45, bonus: 10, successMsg: 'Your party fights bravely! The bandits flee, dropping some loot. +10 supplies.', failMsg: 'You\'re outnumbered. They take what they want. -30 supplies.', failCost: -30 }
+    ]
+  }
+];
+
 // ================ GAME STATE ================
 let state = {
   trail: null,
@@ -630,10 +770,17 @@ let state = {
   correct: 0,
   wrong: 0,
   missed: [],
-  answered: false
+  answered: false,
+  phase: 'travel', // 'travel', 'event', 'question'
+  supplyLog: [],
+  usedFiftyFifty: false,
+  usedAskTraveler: false,
+  usedSkip: false,
+  freeFiftyFifty: 0, // earned from trading post
+  eventsThisGame: [] // track which events have fired
 };
 
-// ================ TRAIL POINTS (shared between map and game logic) ================
+// ================ TRAIL POINTS ================
 function getTrailPoints() {
   return {
     oregon: [[268,248],[248,236],[228,224],[208,210],[188,196],[168,186],[148,178],[128,172],[108,170],[88,168],[68,166],[48,166],[36,160],[30,148],[28,132]],
@@ -641,6 +788,13 @@ function getTrailPoints() {
     mormon: [[298,268],[280,258],[262,248],[244,238],[226,228],[208,218],[190,208],[172,198],[156,190],[140,184],[128,180],[118,178],[112,180],[108,186],[106,194]]
   };
 }
+
+// ================ LOCATION NAMES ================
+const STOP_NAMES = {
+  oregon: ['Independence, MO','Kansas River','Fort Kearny','Platte River','Chimney Rock','Fort Laramie','Rocky Mountains','South Pass','Green River','Fort Bridger','Snake River','Blue Mountains','Columbia Valley','Fort Walla Walla','Oregon City'],
+  california: ['Independence, MO','Kansas Territory','Platte River','Fort Kearny','Nebraska Plains','Fort Laramie','Rocky Mountains','Trail Split','Nevada Desert','Humboldt River','Sierra Foothills','Donner Pass','Sacramento Valley','Sutter\'s Fort','Sacramento'],
+  mormon: ['Nauvoo, IL','Mississippi River','Iowa Trails','Winter Quarters','Platte River','Fort Kearny','Chimney Rock','Fort Laramie','Wyoming Hills','Independence Rock','South Pass','Fort Bridger','Wasatch Mountains','Salt Lake Valley','Salt Lake City']
+};
 
 // ================ GAME FUNCTIONS ================
 function shuffle(arr) {
@@ -660,15 +814,25 @@ function startGame(trail) {
   state.wrong = 0;
   state.missed = [];
   state.answered = false;
+  state.supplyLog = [];
+  state.usedFiftyFifty = false;
+  state.usedAskTraveler = false;
+  state.usedSkip = false;
+  state.freeFiftyFifty = 0;
+  state.eventsThisGame = [];
   state.questions = shuffle(ALL_QUESTIONS).slice(0, state.totalStops);
 
   const names = { oregon: 'Oregon Trail', california: 'California Trail', mormon: 'Mormon Trail' };
   document.getElementById('trail-label').textContent = names[trail];
   document.getElementById('stop-total').textContent = state.totalStops;
+  document.getElementById('supply-log-entries').innerHTML = '';
+
+  addLogEntry('Journey begins', 100, true);
 
   renderGameMap();
   showScreen('game-screen');
-  renderStop();
+  updateSupplyDisplay();
+  beginStop();
 }
 
 function renderGameMap() {
@@ -680,7 +844,6 @@ function renderGameMap() {
   const pts = getTrailPoints()[state.trail];
   const p = pts[0];
 
-  // Player marker: wagon wheel icon
   const marker = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   marker.id = 'player-marker';
   marker.innerHTML = `
@@ -689,7 +852,6 @@ function renderGameMap() {
     <circle cx="${p[0]}" cy="${p[1]}" r="2" fill="#1a1611"/>`;
   svgEl.appendChild(marker);
 
-  // Add pulsing animation
   const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
   style.textContent = `.player-glow{animation:pulse 1.5s ease-in-out infinite}@keyframes pulse{0%,100%{r:9;opacity:.3}50%{r:13;opacity:.15}}`;
   svgEl.appendChild(style);
@@ -709,69 +871,27 @@ function movePlayer(stopIndex) {
   }
 }
 
-function renderStop() {
-  const stop = state.currentStop;
-  const q = state.questions[stop];
-  const flavors = FLAVOR_TEXTS[state.trail];
+// ================ SUPPLY MANAGEMENT ================
+function changeSupplies(amount, reason) {
+  state.supplies += amount;
+  if (state.supplies < 0) state.supplies = 0;
+  addLogEntry(reason, amount);
+  updateSupplyDisplay();
 
-  document.getElementById('stop-num').textContent = stop + 1;
-  document.getElementById('supply-count').textContent = state.supplies;
-  document.getElementById('progress-fill').style.width = ((stop) / state.totalStops * 100) + '%';
-  document.getElementById('event-flavor').textContent = flavors[stop % flavors.length];
-  document.getElementById('event-question').textContent = q.q;
-
-  const choicesDiv = document.getElementById('choices');
-  choicesDiv.innerHTML = '';
-  q.choices.forEach((c, i) => {
-    const btn = document.createElement('button');
-    btn.className = 'choice-btn';
-    btn.textContent = c;
-    btn.onclick = () => answerQuestion(i);
-    choicesDiv.appendChild(btn);
-  });
-
-  document.getElementById('feedback').className = 'feedback';
-  document.getElementById('feedback').textContent = '';
-  document.getElementById('continue-btn').disabled = true;
-  state.answered = false;
-  movePlayer(stop);
+  if (amount !== 0) {
+    const text = amount > 0 ? `+${amount}` : `${amount}`;
+    const color = amount > 0 ? '#4caf50' : '#e74c3c';
+    showSupplyChange(text, color);
+  }
 }
 
-function answerQuestion(chosen) {
-  if (state.answered) return;
-  state.answered = true;
-  const q = state.questions[state.currentStop];
-  const btns = document.querySelectorAll('.choice-btn');
-  btns.forEach(b => b.disabled = true);
-
-  const fb = document.getElementById('feedback');
-
-  if (chosen === q.answer) {
-    state.correct++;
-    state.supplies = Math.min(200, state.supplies + 10);
-    btns[chosen].classList.add('correct');
-    fb.className = 'feedback correct-fb show';
-    fb.textContent = 'Correct! +10 supplies.';
-    showSupplyChange('+10', '#4caf50');
-  } else {
-    state.wrong++;
-    state.supplies -= 15;
-    btns[chosen].classList.add('wrong');
-    btns[q.answer].classList.add('correct');
-    fb.className = 'feedback wrong-fb show';
-    fb.innerHTML = `<strong>Incorrect. -15 supplies.</strong> The correct answer is: <em>${q.choices[q.answer]}</em><br><br>${q.explain}`;
-    state.missed.push({ q: q.q, correct: q.choices[q.answer], explain: q.explain });
-    showSupplyChange('-15', '#e74c3c');
-  }
-
-  document.getElementById('supply-count').textContent = Math.max(0, state.supplies);
-
-  if (state.supplies <= 0) {
-    setTimeout(() => showGameOver(), 800);
-    return;
-  }
-
-  document.getElementById('continue-btn').disabled = false;
+function updateSupplyDisplay() {
+  const el = document.getElementById('supply-count');
+  el.textContent = state.supplies;
+  el.classList.remove('green', 'yellow', 'red');
+  if (state.supplies > 60) el.classList.add('green');
+  else if (state.supplies > 30) el.classList.add('yellow');
+  else el.classList.add('red');
 }
 
 function showSupplyChange(text, color) {
@@ -783,25 +903,332 @@ function showSupplyChange(text, color) {
   setTimeout(() => el.remove(), 1300);
 }
 
+function addLogEntry(text, amount, isAbsolute) {
+  const entries = document.getElementById('supply-log-entries');
+  const div = document.createElement('div');
+  div.className = 'supply-log-entry';
+  let amountClass = 'neutral';
+  let amountText = '';
+  if (isAbsolute) {
+    amountText = `${amount} supplies`;
+  } else if (amount > 0) {
+    amountClass = 'positive';
+    amountText = `+${amount}`;
+  } else if (amount < 0) {
+    amountClass = 'negative';
+    amountText = `${amount}`;
+  } else {
+    amountText = '+0';
+  }
+  div.innerHTML = `<span class="sle-text">${text}</span><span class="sle-amount ${amountClass}">${amountText}</span>`;
+  entries.insertBefore(div, entries.firstChild);
+  state.supplyLog.push({ text, amount });
+}
+
+function checkGameOver() {
+  if (state.supplies <= 0) {
+    setTimeout(() => showGameOver(), 600);
+    return true;
+  }
+  return false;
+}
+
+// ================ GAME FLOW ================
+function beginStop() {
+  const stop = state.currentStop;
+  document.getElementById('stop-num').textContent = stop + 1;
+  document.getElementById('progress-fill').style.width = ((stop) / state.totalStops * 100) + '%';
+  movePlayer(stop);
+
+  // Phase 1: Travel animation with auto-deduct
+  state.phase = 'travel';
+  showTravelCard();
+}
+
+function showTravelCard() {
+  const stop = state.currentStop;
+  const locName = STOP_NAMES[state.trail][stop] || `Stop ${stop + 1}`;
+  const area = document.getElementById('game-content-area');
+
+  area.innerHTML = `
+    <div class="travel-card">
+      <h3>Traveling to ${locName}...</h3>
+      <div class="travel-dots"><span></span><span></span><span></span></div>
+      <p>Your party eats and rests along the way.</p>
+      <p style="color:var(--amber);font-weight:700;font-size:1.1rem;margin-top:.5rem">-5 supplies</p>
+    </div>`;
+
+  setTimeout(() => {
+    changeSupplies(-5, `Travel to ${locName}`);
+    if (checkGameOver()) return;
+
+    // Decide: random event or question
+    const shouldEvent = Math.random() < 0.40 && state.currentStop > 0;
+    setTimeout(() => {
+      if (shouldEvent) {
+        showRandomEvent();
+      } else {
+        showQuestionCard();
+      }
+    }, 600);
+  }, 1200);
+}
+
+// ================ RANDOM EVENTS ================
+function showRandomEvent() {
+  state.phase = 'event';
+  const available = RANDOM_EVENTS.filter((_, i) => !state.eventsThisGame.includes(i));
+  let pool = available.length > 0 ? available : RANDOM_EVENTS;
+  const eventIndex = RANDOM_EVENTS.indexOf(pool[Math.floor(Math.random() * pool.length)]);
+  state.eventsThisGame.push(eventIndex);
+  const event = RANDOM_EVENTS[eventIndex];
+
+  const area = document.getElementById('game-content-area');
+  let optionsHtml = '';
+  event.options.forEach((opt, i) => {
+    optionsHtml += `<button class="random-event-btn" onclick="resolveEvent(${eventIndex}, ${i})">${opt.text}</button>`;
+  });
+
+  area.innerHTML = `
+    <div class="random-event-card">
+      <span class="event-icon">${event.icon}</span>
+      <div class="event-title">${event.title}</div>
+      <p class="event-desc">${event.desc}</p>
+      <div class="random-event-choices" id="event-choices">${optionsHtml}</div>
+      <div class="random-event-result" id="event-result"></div>
+      <button class="continue-btn" id="event-continue-btn" onclick="afterEvent()" style="display:none">Continue Journey</button>
+    </div>`;
+}
+
+function resolveEvent(eventIndex, optionIndex) {
+  const event = RANDOM_EVENTS[eventIndex];
+  const opt = event.options[optionIndex];
+  const btns = document.querySelectorAll('.random-event-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const resultEl = document.getElementById('event-result');
+  let totalChange = opt.cost || 0;
+  let resultMsg = '';
+  let resultClass = '';
+
+  // Apply guaranteed cost
+  if (opt.cost && opt.cost !== 0) {
+    changeSupplies(opt.cost, `${event.title}: ${opt.cost > 0 ? 'gained' : 'spent'}`);
+  }
+
+  // Check risk
+  if (opt.risk > 0) {
+    const roll = Math.random();
+    if (roll < opt.risk) {
+      // Failed the risk check
+      const failAmount = opt.failCost || 0;
+      if (failAmount !== 0) {
+        changeSupplies(failAmount, `${event.title}: mishap`);
+        totalChange += failAmount;
+      }
+      resultMsg = opt.failMsg;
+      resultClass = 'bad';
+    } else {
+      // Passed the risk check
+      const bonus = opt.bonus || 0;
+      if (bonus > 0) {
+        changeSupplies(bonus, `${event.title}: success`);
+        totalChange += bonus;
+      }
+      resultMsg = opt.successMsg;
+      resultClass = totalChange >= 0 ? 'good' : 'neutral';
+    }
+  } else {
+    // No risk, guaranteed outcome
+    const bonus = opt.bonus || 0;
+    if (bonus > 0) {
+      changeSupplies(bonus, `${event.title}: trade`);
+      totalChange += bonus;
+    }
+    if (opt.grantFiftyFifty) {
+      state.freeFiftyFifty++;
+    }
+    resultMsg = opt.successMsg;
+    resultClass = totalChange > 0 ? 'good' : (totalChange < 0 ? 'neutral' : 'neutral');
+  }
+
+  resultEl.textContent = resultMsg;
+  resultEl.className = `random-event-result show ${resultClass}`;
+  document.getElementById('event-continue-btn').style.display = 'block';
+
+  if (checkGameOver()) {
+    document.getElementById('event-continue-btn').style.display = 'none';
+  }
+}
+
+function afterEvent() {
+  showQuestionCard();
+}
+
+// ================ QUESTION CARD ================
+function showQuestionCard() {
+  state.phase = 'question';
+  state.answered = false;
+  state.usedFiftyFifty = false;
+  state.usedAskTraveler = false;
+  state.usedSkip = false;
+
+  const stop = state.currentStop;
+  const q = state.questions[stop];
+  const flavors = FLAVOR_TEXTS[state.trail];
+
+  const area = document.getElementById('game-content-area');
+
+  let choicesHtml = '';
+  q.choices.forEach((c, i) => {
+    choicesHtml += `<button class="choice-btn" onclick="answerQuestion(${i})">${c}</button>`;
+  });
+
+  // Build lifeline buttons
+  const canAffordFiftyFifty = state.supplies >= 15 || state.freeFiftyFifty > 0;
+  const canAffordAsk = state.supplies >= 25;
+  const canAffordSkip = state.supplies >= 20;
+
+  const fiftyFiftyLabel = state.freeFiftyFifty > 0 ? '50/50 <span class="cost">(FREE x' + state.freeFiftyFifty + ')</span>' : '50/50 <span class="cost">(15 supplies)</span>';
+
+  area.innerHTML = `
+    <div class="event-card" id="event-card">
+      <p class="event-flavor">${flavors[stop % flavors.length]}</p>
+      <p class="event-question">${q.q}</p>
+      <div class="lifelines" id="lifelines">
+        <button class="lifeline-btn" id="ll-5050" onclick="useLifeline('5050')" ${canAffordFiftyFifty ? '' : 'disabled'}>${fiftyFiftyLabel}</button>
+        <button class="lifeline-btn" id="ll-ask" onclick="useLifeline('ask')" ${canAffordAsk ? '' : 'disabled'}>Ask a Traveler <span class="cost">(25 supplies)</span></button>
+        <button class="lifeline-btn" id="ll-skip" onclick="useLifeline('skip')" ${canAffordSkip ? '' : 'disabled'}>Skip Question <span class="cost">(20 supplies)</span></button>
+      </div>
+      <div class="choices" id="choices">${choicesHtml}</div>
+      <div class="feedback" id="feedback"></div>
+      <button class="continue-btn" id="continue-btn" onclick="nextStop()" disabled>Continue Journey</button>
+    </div>`;
+}
+
+// ================ LIFELINES ================
+function useLifeline(type) {
+  if (state.answered) return;
+  const q = state.questions[state.currentStop];
+
+  if (type === '5050' && !state.usedFiftyFifty) {
+    state.usedFiftyFifty = true;
+    if (state.freeFiftyFifty > 0) {
+      state.freeFiftyFifty--;
+      addLogEntry('Used free 50/50 lifeline', 0);
+    } else {
+      changeSupplies(-15, '50/50 lifeline');
+      if (checkGameOver()) return;
+    }
+    document.getElementById('ll-5050').disabled = true;
+
+    // Remove 2 wrong answers
+    const wrongIndices = [];
+    q.choices.forEach((_, i) => { if (i !== q.answer) wrongIndices.push(i); });
+    const toRemove = shuffle(wrongIndices).slice(0, 2);
+    const btns = document.querySelectorAll('.choice-btn');
+    toRemove.forEach(idx => {
+      btns[idx].classList.add('eliminated');
+      btns[idx].disabled = true;
+    });
+  }
+
+  if (type === 'ask' && !state.usedAskTraveler) {
+    state.usedAskTraveler = true;
+    changeSupplies(-25, 'Ask a Traveler lifeline');
+    if (checkGameOver()) return;
+    document.getElementById('ll-ask').disabled = true;
+
+    // Highlight correct answer
+    const btns = document.querySelectorAll('.choice-btn');
+    btns[q.answer].style.background = '#c8e6c9';
+    btns[q.answer].style.borderColor = '#4caf50';
+    btns[q.answer].style.fontWeight = '700';
+  }
+
+  if (type === 'skip' && !state.usedSkip) {
+    state.usedSkip = true;
+    changeSupplies(-20, 'Skip Question');
+    if (checkGameOver()) return;
+    state.answered = true;
+
+    // Disable all choices and lifelines
+    document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+    document.querySelectorAll('.lifeline-btn').forEach(b => b.disabled = true);
+
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback correct-fb show';
+    fb.innerHTML = `<strong>Question skipped.</strong> The answer was: <em>${q.choices[q.answer]}</em><br><br>${q.explain}`;
+    document.getElementById('continue-btn').disabled = false;
+  }
+
+  // Update lifeline affordability
+  updateLifelineStates();
+}
+
+function updateLifelineStates() {
+  const ll5050 = document.getElementById('ll-5050');
+  const llAsk = document.getElementById('ll-ask');
+  const llSkip = document.getElementById('ll-skip');
+  if (ll5050 && !state.usedFiftyFifty) {
+    ll5050.disabled = !(state.supplies >= 15 || state.freeFiftyFifty > 0);
+  }
+  if (llAsk && !state.usedAskTraveler) {
+    llAsk.disabled = state.supplies < 25;
+  }
+  if (llSkip && !state.usedSkip) {
+    llSkip.disabled = state.supplies < 20;
+  }
+}
+
+// ================ ANSWER QUESTION ================
+function answerQuestion(chosen) {
+  if (state.answered) return;
+  state.answered = true;
+  const q = state.questions[state.currentStop];
+  const btns = document.querySelectorAll('.choice-btn');
+  btns.forEach(b => b.disabled = true);
+  document.querySelectorAll('.lifeline-btn').forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedback');
+
+  if (chosen === q.answer) {
+    state.correct++;
+    changeSupplies(15, 'Correct answer');
+    btns[chosen].classList.add('correct');
+    fb.className = 'feedback correct-fb show';
+    fb.textContent = 'Correct! +15 supplies.';
+  } else {
+    state.wrong++;
+    btns[chosen].classList.add('wrong');
+    btns[q.answer].classList.add('correct');
+    fb.className = 'feedback wrong-fb show';
+    fb.innerHTML = `<strong>Incorrect.</strong> No bonus supplies earned. The correct answer is: <em>${q.choices[q.answer]}</em><br><br>${q.explain}`;
+    state.missed.push({ q: q.q, correct: q.choices[q.answer], explain: q.explain });
+  }
+
+  document.getElementById('continue-btn').disabled = false;
+}
+
 function nextStop() {
   state.currentStop++;
   if (state.currentStop >= state.totalStops) {
     showResults(true);
   } else {
-    renderStop();
+    beginStop();
   }
 }
 
+// ================ GAME OVER ================
 function showGameOver() {
   const overlay = document.getElementById('game-over-overlay');
-  const pts = getTrailPoints()[state.trail];
-  const idx = Math.min(state.currentStop, pts.length - 1);
-  const pct = Math.round((idx / (pts.length - 1)) * 100);
+  const locName = STOP_NAMES[state.trail][state.currentStop] || `Stop ${state.currentStop + 1}`;
   document.getElementById('game-over-text').innerHTML =
-    `Your supplies ran out about <strong>${pct}%</strong> of the way along the trail.<br>You answered <strong>${state.correct}</strong> out of <strong>${state.correct + state.wrong}</strong> questions correctly.`;
+    `Your supplies ran out near <strong>${locName}</strong>. Your party couldn't continue.<br><br>You answered <strong>${state.correct}</strong> out of <strong>${state.correct + state.wrong}</strong> questions correctly.`;
   overlay.classList.add('show');
 }
 
+// ================ RESULTS ================
 function showResults(won) {
   showScreen('results-screen');
   const box = document.getElementById('results-box');
@@ -811,7 +1238,7 @@ function showResults(won) {
   let html = '';
   if (won) {
     html += `<h2 style="color:#2e7d32">You Made It!</h2>`;
-    html += `<p class="outcome">Congratulations, pioneer! You've arrived safely at <strong>${names[state.trail]}</strong>. Your knowledge of American history carried you across the frontier.</p>`;
+    html += `<p class="outcome">Congratulations, pioneer! You've arrived safely at <strong>${names[state.trail]}</strong> with <strong>${state.supplies}</strong> supplies remaining. Your knowledge and frontier judgment carried you across the wilderness.</p>`;
     launchConfetti();
   } else {
     html += `<h2 style="color:#c62828">Journey Ended</h2>`;
@@ -824,6 +1251,17 @@ function showResults(won) {
     <div class="stat"><div class="num">${state.supplies}</div><div class="label">Supplies Left</div></div>
     <div class="stat"><div class="num">${total > 0 ? Math.round(state.correct / total * 100) : 0}%</div><div class="label">Score</div></div>
   </div>`;
+
+  // Supply history summary
+  html += `<div style="text-align:left;margin-top:1rem;padding-top:.8rem;border-top:1px solid #c9b98a">`;
+  html += `<h3 style="font-size:1rem;color:#6b5c3e;margin-bottom:.5rem">Supply History</h3>`;
+  html += `<div style="max-height:120px;overflow-y:auto;font-size:.82rem;color:#6b5c3e">`;
+  state.supplyLog.forEach(entry => {
+    const amtColor = entry.amount > 0 ? '#2e7d32' : (entry.amount < 0 ? '#c62828' : '#6b5c3e');
+    const amtText = entry.amount > 0 ? `+${entry.amount}` : (entry.amount === 0 ? '' : `${entry.amount}`);
+    html += `<div style="display:flex;justify-content:space-between;padding:.15rem 0;border-bottom:1px solid #e8dcc8"><span>${entry.text}</span><span style="color:${amtColor};font-weight:700">${amtText}</span></div>`;
+  });
+  html += `</div></div>`;
 
   if (state.missed.length > 0) {
     html += `<div class="missed-section"><h3>Review Missed Questions (${state.missed.length})</h3>`;
